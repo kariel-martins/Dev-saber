@@ -1,0 +1,1 @@
+o rabbitmq para funcionar corretamente necessita de uma versão de types e lib especifica types: 0.8.0 e lib: 0.9.1

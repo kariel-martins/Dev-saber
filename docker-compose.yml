@@ -1,0 +1,40 @@
+networks:
+  dev_saber:
+    driver: bridge
+
+volumes: 
+  postgres_data: {}
+  rabbitmq_data: {}
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: dev_saber_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: dev-saber-database
+    restart: always
+    ports:
+      - "5432:5432"
+    volumes: 
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dev_saber
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq_broker
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - dev_saber
+    
+  
