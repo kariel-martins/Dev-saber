@@ -1,23 +1,41 @@
 import cron from "node-cron";
 import { db } from "../client";
-import { option_polls, poll_answered } from "../schemas";
-import { eq } from "drizzle-orm";
+import { poll_answered, polls, option_polls } from "../schemas";
+import { and, eq, sql } from "drizzle-orm";
 
-export const recalcPollVotes = cron.schedule("*/1 * * * *", async () => {
+export const recalcPollVotes = cron.schedule("*/5 * * * *", async () => {
   try {
-    const answered = await db.select().from(poll_answered);
-    if (answered.length === 0) return console.error("Não há votos ainda");
-    const quantAnswer: number = answered.length;
-    let quantVotedOption: number = 0;
-    console.log(quantAnswer);
+    const votesByPoll = await db.execute(sql`
+      SELECT poll_id, COUNT(*) as total
+      FROM poll_answered
+      GROUP BY poll_id
+    `);
 
-    answered.forEach(async (answer) => {
-      if (!answer.voted_option) return console.error("Não há votos ainda");
-      const result = await db
-        .select()
-        .from(option_polls)
-        .where(eq(option_polls.text, answer.voted_option));
-      quantVotedOption = result.length;
-    });
-  } catch (error) {}
+    for (const row of votesByPoll.rows) {
+      await db
+        .update(polls)
+        .set({ votes: Number(row.total) })
+        .where(eq(polls.id, String(row.poll_id)));
+    }
+
+    const votesByOption = await db.execute(sql`
+      SELECT voted_option, poll_id, COUNT(*) as total
+      FROM poll_answered
+      WHERE voted_option IS NOT NULL
+      GROUP BY voted_option, poll_id
+    `);
+
+    for (const row of votesByOption.rows) {
+      await db
+        .update(option_polls)
+        .set({ voted_option: Number(row.total) })
+        .where(and(eq(option_polls.text, String(row.voted_option)),eq(option_polls.poll_id, String(row.poll_id))))
+    }
+
+    console.log("✅ Votos recalculados com sucesso");
+  } catch (error) {
+    console.error("❌ Erro no cron de votos:", error);
+  }
 });
+
+recalcPollVotes.start();

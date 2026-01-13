@@ -9,6 +9,7 @@ import { pgTable } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: uuid().primaryKey().notNull().defaultRandom(),
+  bio: text(),
   name: text().notNull(),
   surname: text().notNull(),
   email: text().unique().notNull(),
@@ -22,7 +23,7 @@ export const users = pgTable("users", {
 
 export const poll_answered = pgTable("poll_answered", {
   id: uuid().primaryKey().notNull().defaultRandom(),
-   user_id: uuid("user_id")
+  user_id: uuid("user_id")
     .references(() => users.id, { onDelete: "cascade" })
     .notNull(),
   voted_option: text(),
@@ -79,9 +80,11 @@ export const comments = pgTable("comments", {
   user_id: uuid("user_id")
     .references(() => users.id)
     .notNull(),
+  parent_id: uuid("parent_id").references(() => users.id),
   poll_id: uuid("poll_id")
     .references(() => polls.id, { onDelete: "cascade" })
     .notNull(),
+  surname: text().notNull(),
   text: text().notNull(),
   likes: integer().default(0),
   created_at: timestamp("created_at", { withTimezone: true })
