@@ -6,15 +6,17 @@ export function useCreateComments() {
     const queryClient = useQueryClient()
     return useMutation< any, Error, {user_id: string, poll_id: string, data: {text: string, surname: string}}>({
         mutationFn: serviceCreateComments,
-        onSuccess: (_data, variables)=> {
-            queryClient.invalidateQueries({ queryKey: ['get-create-comments', variables.poll_id]})
+        onSuccess: (newComment, variables)=> {
+            queryClient.setQueryData<commentData[]>(['comments', variables.poll_id],
+                (old) => old ? [newComment, ...old] : [newComment]
+            )
         }
     })
 }
 
 export function useGetAllComments(poll_id: string) {
     return useQuery<commentData[], Error>({
-        queryFn: ()=> serviceGetAllComments(poll_id),
-        queryKey: ['get-All-comments']
+        queryKey: ['comments', poll_id],
+        queryFn: ()=> serviceGetAllComments(poll_id)
     })
 }

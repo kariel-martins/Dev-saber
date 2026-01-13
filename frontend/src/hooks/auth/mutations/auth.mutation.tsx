@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { forgotPasswordSevice, removeAuthenticationService, resetPasswordSevice, signInSevice, signUpSevice, validetionSevice, type resetFormData } from "../services/auth.service"
-import type { UserRequestData, responceValidation } from "../../../types/types.auth"
+import type { UserRequestData } from "../../../types/types.auth"
 import type { ForgotPasswordFormData, SignInFormData, SignUpFormData } from "../dtos/schemas"
 
 export function signUpMutate() {
@@ -25,7 +25,7 @@ export function signInMutate() {
 
 export function validationMutate() {
     const queryClient = useQueryClient()
-    return useMutation<responceValidation, Error, { token: string }>({
+    return useMutation<UserRequestData, Error, { token: string }>({
         mutationFn: validetionSevice,
         onSuccess: ()=> {
             queryClient.invalidateQueries({queryKey: ['get-validetion']})

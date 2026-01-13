@@ -92,7 +92,7 @@ export class ServiceAuth {
     );
   }
 
-  public async validateEmailUser(token: string): Promise<string> {
+  public async validateEmailUser(token: string): Promise<selectUser> {
     return this.ServiceExecute.serviceDefault(
       async () => {
         const path: string = "auth/service/auth.service/validateEmailUser";
@@ -135,7 +135,19 @@ export class ServiceAuth {
           120
         );
 
-        return authToken;
+        const result = {
+          user: {
+            user_id: updateUser.id,
+            emailMask: this.mask.maskEmail(updateUser.email),
+            surname: updateUser.surname,
+            name: updateUser.name,
+            create_at: updateUser.created_at,
+            content: updateUser.content
+          },
+          token: authToken,
+        };
+
+        return result;
       },
       "Erro ao executar validateEmailUser",
       "auth/service/auth.service/validateEmailUser",
@@ -165,6 +177,8 @@ export class ServiceAuth {
             emailMask: this.mask.maskEmail(user.email),
             surname: user.surname,
             name: user.name,
+            create_at: user.created_at,
+            content: user.content
           },
           token,
         };

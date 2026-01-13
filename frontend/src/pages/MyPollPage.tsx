@@ -5,22 +5,13 @@ import { useAuth } from '@/contexts/authContext';
 import { useGetAllMyPoll, useGetAllPollParticipated } from '@/hooks/polls/mutations/poll.mutate';
 import { useState } from 'react';
 
-// Dados de exemplo para simular enquetes criadas e votadas
-const createdPolls = [
-    { id: 101, title: "Qual framework JS usar em 2026?", status: "Ativa", votes: 450, date: "15/11/2025" },
-    { id: 102, title: "Melhor destino de férias?", status: "Encerrada", votes: 1200, date: "01/10/2025" },
-    { id: 103, title: "Cor do ano?", status: "Ativa", votes: 80, date: "05/12/2025" },
-];
 
 export function MyPollsPage() {
-    // Estado para controlar a aba ativa: 'created' ou 'voted'
     const { user } = useAuth()
     const [activeTab, setActiveTab] = useState('created');
     const { data: participatedPolls, isLoading: participatedPollsLoading, error: paticipatedPollsError} = useGetAllPollParticipated(user?.user_id ?? "")
    
     const { data: myPolls, error: myPollsError } = useGetAllMyPoll(user?.user_id ?? "")
-
-    console.log(myPolls)
 
     const isCreatedActive = activeTab;
     const isVotedActive = activeTab;
@@ -46,7 +37,7 @@ export function MyPollsPage() {
                             onClick={() => setActiveTab('created')} 
                             className={tabClasses(isCreatedActive)}
                         >
-                            Enquetes que Criei ({createdPolls.length})
+                            Enquetes que Criei ({myPolls?.length ?? 0})
                         </button>
                         <button 
                             onClick={() => setActiveTab('voted')} 
@@ -80,7 +71,7 @@ export function MyPollsPage() {
                                 ) : (
                                     <div className="text-center py-10 text-gray-500">
                                         <p className="mb-4">Você ainda não criou nenhuma enquete.</p>
-                                        <a href="/create-poll" className="text-indigo-600 hover:text-indigo-700 font-medium">
+                                        <a href={`/create-poll/${user?.user_id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">
                                             Clique aqui para criar a primeira!
                                         </a>
                                     </div>

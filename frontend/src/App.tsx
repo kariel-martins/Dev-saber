@@ -28,7 +28,7 @@ function App() {
             <Route path="/signUp" element={<CreateAccountPage />} />
 
             <Route path="/await-page" element={<AwaitPage />} />
-            <Route path="/success-page" element={<SuccessPage />} />
+           
 
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
@@ -42,6 +42,7 @@ function App() {
                 element={<CreatePollPage />}
               />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/success-page" element={<SuccessPage />} />
             </Route>
           </Routes>
         </AuthProvider>

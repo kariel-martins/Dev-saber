@@ -2,15 +2,17 @@ import { Link, useSearchParams } from "react-router-dom"; // Assumindo que usa r
 import { NavBar } from "../components/NavBar";
 import { validationMutate } from "@/hooks/auth/mutations/auth.mutation";
 import { useEffect } from "react";
+import { useAuth } from "@/contexts/authContext";
 
 export function SuccessPage() {
   const [query] = useSearchParams()
+  const { login, user } = useAuth()
   const token = query.get("token") ?? ""
   const { mutateAsync: validetion } =  validationMutate()
 
-  useEffect(() => {
+   useEffect(() => {
     if (token) {
-      validetion({token});
+      validetion({token}).then((user)=> login(user))
     }
   }, [token, validetion])
   
@@ -48,7 +50,7 @@ export function SuccessPage() {
           {/* Grid de Ações Principais */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
             <Link 
-              to="/create-poll" 
+              to={`/create-poll/${user?.user_id}`} 
               className="flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-indigo-100 hover:border-indigo-500 hover:shadow-md transition-all group"
             >
               <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">📊</span>
@@ -57,7 +59,7 @@ export function SuccessPage() {
             </Link>
 
             <Link 
-              to="/feed" 
+              to="/" 
               className="flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-indigo-100 hover:border-indigo-500 hover:shadow-md transition-all group"
             >
               <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">🔍</span>
@@ -80,7 +82,7 @@ export function SuccessPage() {
       {/* Footer Mobile Ativo */}
       <footer className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-10">
         <div className="flex justify-around items-center h-16">
-           <Link to="/feed" className="flex flex-col items-center text-gray-600 hover:text-indigo-600">
+           <Link to="/" className="flex flex-col items-center text-gray-600 hover:text-indigo-600">
             <span className="text-xl">🏠</span>
             <span className="text-xs">Home</span>
            </Link>

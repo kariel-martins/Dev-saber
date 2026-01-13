@@ -10,8 +10,9 @@ export function CommentsPoll({ pollId }: { pollId: string }) {
   const { user } = useAuth();
   const { mutateAsync: createComment } = useCreateComments();
 
-  const [like, setLike] = useState(false);
-  const [answer, setAnswer] = useState(false);
+  const [likes, setLikes] = useState<Record<string, boolean>>({});
+
+  const [answerOpen, setAnswerOpen] = useState<string | null>(null);
   const [answerData, setAnswerData] = useState({
     text: "",
   });
@@ -46,7 +47,12 @@ export function CommentsPoll({ pollId }: { pollId: string }) {
     return `${diffDays} dias atrás`;
   }
 
-  // const handlerAddLikes = () => {};
+  const handleLike = (commentId: string) => {
+    setLikes((prev) => ({
+      ...prev,
+      [commentId]: !prev[commentId],
+    }));
+  };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -63,7 +69,7 @@ export function CommentsPoll({ pollId }: { pollId: string }) {
     });
 
     setAnswerData({ text: "" });
-    setAnswer(false);
+    setAnswerOpen(null);
     return;
   };
 
@@ -121,14 +127,7 @@ export function CommentsPoll({ pollId }: { pollId: string }) {
           </form>
 
           {/* Actions */}
-          <div className="mt-3 flex items-center gap-4 text-sm text-gray-500">
-            <button
-              className="flex items-center gap-1 hover:text-indigo-600 transition"
-              onClick={() => setLike((prev) => !prev)}
-            >
-              {like ? "👍 Gostei" : "🤍 Curtir"}
-            </button>
-          </div>
+          <div className="mt-3 flex items-center gap-4 text-sm text-gray-500"></div>
         </div>
       ) : (
         comments.map((comment) => (
@@ -153,30 +152,30 @@ export function CommentsPoll({ pollId }: { pollId: string }) {
               </span>
             </div>
 
-            {/* Conteúdo */}
             <p className="text-gray-700 text-sm leading-relaxed mb-3">
               {comment.text}
             </p>
 
-            {/* Ações */}
             <div className="flex items-center gap-4 text-sm text-gray-500">
               <button
                 className="flex items-center gap-1 hover:text-indigo-600 transition"
-                onClick={() => setLike((prev) => !prev)}
+                onClick={() => handleLike(comment.id)}
               >
-                {like ? "👍 Gostei" : "🤍 Curtir"}
+                {likes[comment.id] ? "👍 Gostei" : "🤍 Curtir"}
               </button>
-
+              {" "}|{" "}
               <button
                 className="hover:text-indigo-600 transition"
-                onClick={() => setAnswer(true)}
+                onClick={() =>
+                  setAnswerOpen(answerOpen === comment.id ? null : comment.id)
+                }
               >
                 Responder
               </button>
             </div>
 
             {/* Resposta */}
-            {answer && (
+            {answerOpen === comment.id && (
               <form
                 onSubmit={handleSubmit}
                 className="flex items-center gap-2 mt-4"
@@ -187,11 +186,11 @@ export function CommentsPoll({ pollId }: { pollId: string }) {
                   value={answerData.text}
                   onChange={handleChange}
                   placeholder="Escreva uma resposta..."
-                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm"
                 />
                 <button
                   type="submit"
-                  className="p-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition"
+                  className="p-2 rounded-lg bg-indigo-500 text-white"
                 >
                   <Send size={16} />
                 </button>
