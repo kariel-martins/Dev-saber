@@ -1,4 +1,4 @@
-import { AppError } from "../../errors/AppError";
+import { AppError } from "../../core/errors/AppError";
 
 export class serviceExecuteHandler {
      public async serviceDefault<T>(fn: ()=> Promise<T>, message: string, context: string, isOperational?: boolean): Promise<T> {

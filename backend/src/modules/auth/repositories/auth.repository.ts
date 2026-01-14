@@ -1,7 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "../../../database/client";
 import { tokens_validation, users } from "../../../database/schemas";
-import { RespositoryExecuteHandler } from "../../../share/middlewars/RepositoryHandler";
 import {
   Auth,
   createAccountType,
@@ -11,7 +10,8 @@ import {
   UpdateAuth,
   updateTokenValidate,
 } from "../dtos/auth.type.dto";
-import { AppError } from "../../../errors/AppError";
+import { AppError } from "../../../core/errors/AppError";
+import { RespositoryExecuteHandler } from "../../../core/handlers/RepositoryHandler";
 
 export class RepositoryAuth {
   private ServiceRepo = new RespositoryExecuteHandler();

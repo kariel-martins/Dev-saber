@@ -1,5 +1,4 @@
-import { AppError } from "../../../errors/AppError";
-import { serviceExecuteHandler } from "../../../share/middlewars/serviceHandler";
+import { serviceExecuteHandler } from "../../../core/handlers/serviceHandler";
 import { Comments, InsertComments } from "../dtos/commets.dto";
 import { RepositoryComment } from "../repositories/comments.repository";
 

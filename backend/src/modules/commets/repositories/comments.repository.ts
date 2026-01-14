@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { db } from "../../../database/client";
-import { comments, polls } from "../../../database/schemas";
-import { RespositoryExecuteHandler } from "../../../share/middlewars/RepositoryHandler";
+import { comments } from "../../../database/schemas";
+
 import { Comments, InsertComments } from "../dtos/commets.dto";
+import { RespositoryExecuteHandler } from "../../../core/handlers/RepositoryHandler";
 
 export class RepositoryComment {
     private ServiceRepoExec = new RespositoryExecuteHandler()

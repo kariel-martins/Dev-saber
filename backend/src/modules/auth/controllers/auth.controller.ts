@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { ServiceAuth } from "../services/auth.service";
-import { AppError } from "../../../errors/AppError";
+import { AppError } from "../../../core/errors/AppError";
 
 const service = new ServiceAuth();
 export const signUp: RequestHandler = async (req, res) => {

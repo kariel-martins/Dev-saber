@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import { AppError } from "../../../errors/AppError";
+import { AppError } from "../../../core/errors/AppError";
 import { ServicePoll } from "../services/poll.service";
 
 const service = new ServicePoll();

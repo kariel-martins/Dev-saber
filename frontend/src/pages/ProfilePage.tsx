@@ -1,20 +1,22 @@
 import { NavBar } from '@/components/NavBar';
 import { useAuth } from '@/contexts/authContext';
 import { useGetAllMyPoll, useGetAllPollParticipated } from '@/hooks/polls/mutations/poll.mutate';
+import { useUpdateUser } from '@/hooks/users/user.mutate';
 import React, { useState, type  ChangeEvent, type FormEvent } from 'react';
 
 interface EditableUserData {
     name: string;
-    bio: string;
+    content: string;
 }
 
 export const ProfilePage: React.FC = () => {
+    const { mutateAsync: updateUser } = useUpdateUser()
     const { user, logout } = useAuth()
     const { data: myPolls } = useGetAllMyPoll(user?.user_id ?? "undefined")
     const { data: myVotes } = useGetAllPollParticipated(user?.user_id ?? "undefined")
     const [userData, setUserData] = useState<EditableUserData>({
         name: user?.name ?? "Usuário",
-        bio: user?.content ?? "",
+        content: user?.content ?? "",
     });
 
     const [ totalVotes, totalMyPoll ] = [ myPolls?.length ?? 0, myVotes?.map((vote)=>vote.poll_answered.voted_option).length]
@@ -25,11 +27,10 @@ export const ProfilePage: React.FC = () => {
         setUserData(prevData => ({ ...prevData, [name]: value }));
     };
 
-    const handleSaveProfile = (e: FormEvent<HTMLFormElement>) => {
+    const handleSaveProfile = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        console.log("Perfil salvo:", userData);
-        alert("Perfil atualizado com sucesso!");
         setIsEditing(false);
+        await updateUser({user_id: user?.user_id ?? "underfined", data: userData})
     };
 
     return (
@@ -68,10 +69,10 @@ export const ProfilePage: React.FC = () => {
                         <div>
                             <label htmlFor="bio" className="block text-sm font-medium text-gray-700 mb-1">Bio / Sobre Mim</label>
                             <textarea
-                                name="bio"
-                                id="bio"
+                                name="content"
+                                id="content"
                                 rows={3}
-                                value={userData.bio}
+                                value={userData.content}
                                 onChange={handleEditChange}
                                 disabled={!isEditing}
                                 className={`w-full border ${isEditing ? 'border-gray-300' : 'border-gray-100 bg-gray-50'} rounded-lg p-3`}
@@ -90,7 +91,7 @@ export const ProfilePage: React.FC = () => {
                                         type="button"
                                         onClick={() => {
                                             setIsEditing(false);
-                                            setUserData({ name: user?.name ?? "Usuário", bio: user?.content ?? "" });
+                                            setUserData({ name: user?.name ?? "Usuário", content: user?.content ?? "" });
                                         }}
                                         className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-md shadow-sm text-gray-700 hover:bg-gray-50"
                                     >

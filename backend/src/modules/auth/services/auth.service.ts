@@ -1,7 +1,6 @@
 import { randomUUID } from "crypto";
 import { env } from "../../../config/env";
-import { AppError } from "../../../errors/AppError";
-import { serviceExecuteHandler } from "../../../share/middlewars/serviceHandler";
+import { AppError } from "../../../core/errors/AppError";
 import { CryptoService } from "../../../share/services/CryptoService";
 import { sendEmail } from "../../../share/services/EmailService";
 import { JWTService } from "../../../share/services/JWTService";
@@ -13,6 +12,7 @@ import {
 } from "../dtos/auth.type.dto";
 import { RepositoryAuth } from "../repositories/auth.repository";
 import { MaskData } from "../../../share/utils/maskFunctions";
+import { serviceExecuteHandler } from "../../../core/handlers/serviceHandler";
 
 type InsertAuthRename = Omit<InsertAuth, "passwordHash"> & { password: string };
 

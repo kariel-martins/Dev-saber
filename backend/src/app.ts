@@ -1,9 +1,9 @@
 import express from "express";
 import { router } from "./route";
-import { errorHandler } from "./share/middlewars/errorHandler";
 import { setupSwagger } from "./config/swagger";
 import { env } from "./config/env";
 import cors from "cors";
+import { errorHandler } from "./core/errors/errorHandler";
 
 const { url_frontend } = env();
 const app = express();

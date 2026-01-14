@@ -1,4 +1,4 @@
-import { AppError } from "../../errors/AppError";
+import { AppError } from "../../core/errors/AppError";
 
 export class RespositoryExecuteHandler {
      public async repositoryDefault<T>(fn: ()=> Promise<T> | undefined, message: string, context: string, isOperational?: boolean): Promise<T> {
